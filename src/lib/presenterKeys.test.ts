@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { isInteractiveTarget, navigationDirectionForKey } from './presenterKeys'
 
 describe('navigationDirectionForKey', () => {
-  it.each(['ArrowRight', 'PageDown', 'ArrowDown', ' '])('maps %s to next in Bratislava V2', (key) => {
+  it.each(['ArrowRight', 'PageDown', 'ArrowDown', ' '])('maps %s to next in clicker-enabled editions', (key) => {
     expect(navigationDirectionForKey(key, true)).toBe(1)
   })
 
-  it.each(['ArrowLeft', 'PageUp', 'ArrowUp'])('maps %s to previous in Bratislava V2', (key) => {
+  it.each(['ArrowLeft', 'PageUp', 'ArrowUp'])('maps %s to previous in clicker-enabled editions', (key) => {
     expect(navigationDirectionForKey(key, true)).toBe(-1)
   })
 

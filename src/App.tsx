@@ -10,10 +10,12 @@ import { OnboardingScene } from './scenes/OnboardingScene'
 import { WorkScene } from './scenes/WorkScene'
 import { LeadershipScene } from './scenes/LeadershipScene'
 import { ActionScene } from './scenes/ActionScene'
+import { UniversityScene } from './scenes/UniversityScene'
 
 export function App() {
-  const edition = location.pathname.split('/').includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
-  const isBratislavaV2 = edition.id === 'bratislava-v2'
+  const path = location.pathname.split('/').filter(Boolean)
+  const edition = path.includes('university') ? editions.university : path.includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
+  const hasClickerNavigation = edition.id === 'bratislava-v2' || edition.id === 'university'
   const [position, setPosition] = useState<Position>({ scene: 0, beat: 0 })
   const [hudVisible, setHudVisible] = useState(true)
   const [presenting, setPresenting] = useState(new URLSearchParams(location.search).has('present'))
@@ -42,9 +44,9 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const direction = navigationDirectionForKey(event.key, isBratislavaV2)
+      const direction = navigationDirectionForKey(event.key, hasClickerNavigation)
       if (direction !== null) {
-        if (isBratislavaV2 && isInteractiveTarget(event.target)) return
+        if (hasClickerNavigation && isInteractiveTarget(event.target)) return
         event.preventDefault()
         navigate(direction)
         return
@@ -58,7 +60,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isBratislavaV2, navigate, toggleFullscreen, togglePresentation])
+  }, [hasClickerNavigation, navigate, toggleFullscreen, togglePresentation])
 
   return (
     <main className={`experience ${presenting ? 'presenting' : ''}`} data-scene={scene.id}>
@@ -72,6 +74,7 @@ export function App() {
         {scene.id === 'work' && <WorkScene beat={position.beat} content={scene} selectedChoice={workChoice} onSelectChoice={setWorkChoice} intuitionChoice={intuitionChoice} onSelectIntuition={setIntuitionChoice} governanceChoice={governanceChoice} onSelectGovernance={setGovernanceChoice} />}
         {scene.id === 'leadership' && <LeadershipScene beat={position.beat} content={scene} />}
         {scene.id === 'action' && <ActionScene beat={position.beat} content={scene} />}
+        {['economy', 'factory', 'physical', 'agents', 'employees', 'challenge'].includes(scene.id) && <UniversityScene beat={position.beat} content={scene as import('./content/editions').UniversitySceneContent} />}
       </div>
       <nav className="transport" aria-label="Presentation controls">
         <button onClick={() => navigate(-1)} aria-label="Previous beat">←</button>

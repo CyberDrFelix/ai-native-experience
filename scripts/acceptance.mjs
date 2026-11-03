@@ -1,10 +1,13 @@
 import { spawn } from 'node:child_process'
 import { chromium } from '@playwright/test'
 
-const isV2 = process.env.ACCEPTANCE_EDITION === 'v2'
-const url = `http://127.0.0.1:4199/${isV2 ? 'v2/' : ''}?present=1`
-const expectedFrames = isV2 ? 116 : 140
-const finalSceneBeats = isV2 ? 8 : 24
+const edition = process.env.ACCEPTANCE_EDITION || 'india'
+const isV2 = edition === 'v2'
+const isUniversity = edition === 'university'
+const url = `http://127.0.0.1:4199/${isV2 ? 'v2/' : isUniversity ? 'university/' : ''}?present=1`
+const expectedFrames = isUniversity ? 28 : isV2 ? 116 : 140
+const finalSceneBeats = isUniversity ? 4 : isV2 ? 8 : 24
+const finalSceneOpening = isUniversity ? 'limits' : 'monday-question'
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || '/snap/bin/chromium'
 const viewports = [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }]
 
@@ -62,7 +65,7 @@ try {
     if (!await page.locator('.app-bar').count()) throw new Error('Presentation mode did not toggle off')
     await page.keyboard.press('p')
     await page.keyboard.press('r')
-    if (await page.locator('.stage').getAttribute('data-beat') !== 'monday-question') throw new Error('Scene reset did not return to the Scene 07 opening')
+    if (await page.locator('.stage').getAttribute('data-beat') !== finalSceneOpening) throw new Error('Scene reset did not return to the Scene 07 opening')
     for (let index = 0; index < finalSceneBeats - 1; index += 1) await page.keyboard.press('ArrowRight')
     for (let index = 0; index < expectedFrames - 1; index += 1) await page.keyboard.press('ArrowLeft')
     if (await page.locator('.stage').getAttribute('data-beat') !== 'signal') throw new Error('Backward traversal did not return to the opening beat')
@@ -86,6 +89,17 @@ try {
     if (await decisionPage.locator('[aria-pressed="true"]').count()) throw new Error('V2 scene reset did not clear board decisions')
     await decisionPage.close()
   }
+  if (isV2 || isUniversity) {
+    const clickerPage = await browser.newPage({ viewport: viewports[0], reducedMotion: 'reduce' })
+    await clickerPage.goto(url)
+    await clickerPage.locator('main').waitFor()
+    await clickerPage.keyboard.press('PageDown')
+    const clickerNext = await clickerPage.locator('.stage').getAttribute('data-beat')
+    if (clickerNext !== 'identity') throw new Error(`Clicker PageDown did not advance: ${clickerNext}`)
+    await clickerPage.keyboard.press('PageUp')
+    if (await clickerPage.locator('.stage').getAttribute('data-beat') !== 'signal') throw new Error('Clicker PageUp did not return')
+    await clickerPage.close()
+  }
   const mediaPage = await browser.newPage({ viewport: viewports[0], reducedMotion: 'reduce' })
   await mediaPage.goto(url)
   await mediaPage.locator('main').waitFor()
@@ -106,7 +120,7 @@ try {
   if (!await media.evaluate(video => video.paused)) throw new Error('Digital Felix did not pause on live handoff')
   await mediaPage.close()
   await browser.close()
-  console.log(`Acceptance passed for ${isV2 ? 'Bratislava V2' : 'India'}: ${expectedFrames * 2} frames, navigation/reset/HUD/presentation, safe stage, offline resources, console, and Digital Felix media/fallback path.`)
+  console.log(`Acceptance passed for ${isUniversity ? 'University' : isV2 ? 'Bratislava V2' : 'India'}: ${expectedFrames * 2} frames, navigation/reset/HUD/presentation, safe stage, offline resources, console, and Digital Felix media/fallback path.`)
 } finally {
   if (server.pid) { try { process.kill(-server.pid, 'SIGTERM') } catch (error) { if (error.code !== 'ESRCH') throw error } }
 }

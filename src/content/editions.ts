@@ -63,7 +63,20 @@ export type ActionSceneContent = SceneBase & {
   final: { title: string; philosophy: string[]; presenter: string }
 }
 export type SceneContent = BootSceneContent | GapSceneContent | EmployeeSceneContent | OnboardingSceneContent | WorkSceneContent | LeadershipSceneContent | ActionSceneContent
-export type Edition = { id: string; durationMinutes: number; presenter: string; scenes: SceneContent[] }
+export type UniversityBeatContent = BeatContent & {
+  visual: 'signal' | 'economics' | 'stack' | 'network' | 'twin' | 'physical' | 'evolution' | 'orchestration' | 'workforce' | 'judgment' | 'missions' | 'handoff'
+  eyebrow: string
+  headline: string[]
+  body: string
+  items?: { label: string; detail: string }[]
+  footer?: string
+}
+export type UniversitySceneContent = Omit<SceneBase, 'id' | 'beats'> & {
+  id: 'economy' | 'factory' | 'physical' | 'agents' | 'employees' | 'challenge'
+  beats: UniversityBeatContent[]
+}
+export type PresentationSceneContent = SceneContent | UniversitySceneContent
+export type Edition = { id: string; durationMinutes: number; presenter: string; scenes: PresentationSceneContent[] }
 
 export function validateEdition(edition: Edition): Edition {
   if (!edition.id || !edition.presenter || edition.durationMinutes <= 0) throw new Error('Edition metadata is incomplete')
@@ -443,4 +456,76 @@ export const bratislavaV2 = validateEdition({
   ],
 } satisfies Edition)
 
-export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2 }
+export const universityEdition = validateEdition({
+  id: 'university', durationMinutes: 75, presenter: 'Felix Burcea',
+  scenes: [
+    {
+      ...indiaScene('boot'), eventLabel: 'University Edition · Economics',
+      headline: ['Economics meets', 'AI.'], answer: 'Intelligence is becoming infrastructure.',
+      greeting: 'Welcome to the AI economy.', greetingCaption: 'DIGITAL FELIX · UNIVERSITY OPENING', liveLabel: 'LIVE · FELIX BURCEA',
+      video: { src: '../video/Digital_Felix_University_Web.mp4', label: 'DIGITAL FELIX', state: 'UNIVERSITY EDITION · LOCAL', fallbackTitle: 'Digital Felix opening unavailable', fallbackStatus: 'CONTINUE LIVE WITH FELIX' },
+      beats: [
+        { id: 'signal', cue: 'Open on the signal.', notes: 'Let the room settle. The experience begins before the first explanation.', seconds: 30 },
+        { id: 'identity', cue: 'Frame the economics of intelligence.', notes: 'Today is not a tour of AI tools. It is a look at what happens when intelligence becomes infrastructure.', seconds: 45 },
+        { id: 'greeting', cue: 'Play Digital Felix.', notes: 'Select Play Digital Felix and let the University opening play without narration.', seconds: 90 },
+        { id: 'handover', cue: 'Take the room live.', notes: 'Acknowledge the digital twin, then ask: what changes when intelligence can be produced, distributed and applied at scale?', seconds: 135 },
+      ],
+    },
+    {
+      id: 'economy', number: '02', title: 'THE AI ECONOMY', hudTitle: 'AI ECONOMY',
+      beats: [
+        { id: 'gtc-berlin', visual: 'signal', eyebrow: 'NVIDIA GTC · BERLIN', headline: ['AI is becoming', 'industrial infrastructure.'], body: 'The strategic question is moving from who can access a model to who can build the capacity to produce useful intelligence.', footer: 'COMPUTE · ENERGY · TALENT · CAPITAL', cue: 'Begin with the infrastructure shift.', notes: 'Position GTC Berlin as a signal of a broader economic transition, not as a product catalogue.', seconds: 180 },
+        { id: 'ai-factories', visual: 'economics', eyebrow: 'THE NEW PRODUCTION SYSTEM', headline: ['Data enters.', 'Intelligence leaves.'], body: 'An AI factory combines compute, models, data and operations to produce predictions, decisions, content and action.', items: [{ label: 'INPUT', detail: 'DATA + ENERGY' }, { label: 'PRODUCTION', detail: 'COMPUTE + MODELS' }, { label: 'OUTPUT', detail: 'TOKENS + ACTIONS' }], cue: 'Explain the AI factory metaphor.', notes: 'Use the language of production economics: inputs, capacity, throughput, cost and valuable output.', seconds: 180 },
+        { id: 'intelligence-economics', visual: 'economics', eyebrow: 'ECONOMICS OF INTELLIGENCE', headline: ['The marginal cost falls.', 'Demand expands.'], body: 'Cheaper inference makes more analysis, personalization and automation economically viable—but value appears only when output changes real work.', items: [{ label: 'COST', detail: 'PER INFERENCE ↓' }, { label: 'VOLUME', detail: 'INTELLIGENCE ↑' }, { label: 'VALUE', detail: 'BETTER WORK' }], cue: 'Connect falling inference cost to expanding use.', notes: 'Avoid claiming intelligence becomes free. Infrastructure, energy, integration and oversight remain real costs.', seconds: 180 },
+        { id: 'competitiveness', visual: 'signal', eyebrow: 'PRODUCTIVITY + COMPETITIVENESS', headline: ['Access is not advantage.', 'Application is.'], body: 'Competitive advantage comes from complementary investments: skills, process redesign, trusted data, organizational change and the ability to scale learning.', footer: 'TECHNOLOGY × COMPLEMENTS × EXECUTION', cue: 'Land the competitiveness argument.', notes: 'Connect general-purpose technology adoption to complementary capital and organizational capability.', seconds: 180 },
+      ],
+    },
+    {
+      id: 'factory', number: '03', title: 'INSIDE THE AI FACTORY', hudTitle: 'AI FACTORY',
+      beats: [
+        { id: 'factory-stack', visual: 'stack', eyebrow: 'FROM SILICON TO OUTCOME', headline: ['One capability.', 'Many layers.'], body: 'Useful AI rests on a connected stack. Bottlenecks or weak economics at any layer constrain the whole system.', items: [{ label: '04', detail: 'APPLICATIONS + AGENTS' }, { label: '03', detail: 'MODELS + INFERENCE' }, { label: '02', detail: 'DATA + ORCHESTRATION' }, { label: '01', detail: 'COMPUTE + ENERGY' }], cue: 'Walk from infrastructure to application.', notes: 'Keep the stack legible. The point is interdependence, not technical depth for its own sake.', seconds: 150 },
+        { id: 'compute-capacity', visual: 'economics', eyebrow: 'COMPUTE IS CAPACITY', headline: ['Capacity shapes', 'what is possible.'], body: 'Accelerated computing determines training and inference capacity; utilization, latency and energy determine the economics of delivering it.', items: [{ label: 'CAPACITY', detail: 'HOW MUCH' }, { label: 'LATENCY', detail: 'HOW FAST' }, { label: 'EFFICIENCY', detail: 'AT WHAT COST' }], cue: 'Translate compute into economic capacity.', notes: 'Use familiar production concepts: capacity, utilization, throughput and unit cost.', seconds: 150 },
+        { id: 'inference', visual: 'stack', eyebrow: 'INFERENCE IS PRODUCTION', headline: ['Training creates capability.', 'Inference delivers it.'], body: 'Every answer, recommendation and agent action consumes inference. At scale, inference economics becomes operating economics.', items: [{ label: 'REQUEST', detail: 'CONTEXT' }, { label: 'MODEL', detail: 'REASONING' }, { label: 'OUTPUT', detail: 'DECISION / ACTION' }], cue: 'Distinguish training from inference.', notes: 'Keep the distinction simple: training builds a capability; inference uses it repeatedly.', seconds: 150 },
+        { id: 'distributed-ai', visual: 'network', eyebrow: 'DISTRIBUTED AI', headline: ['Cloud. Edge. Device.', 'One intelligence system.'], body: 'Where inference runs depends on latency, privacy, connectivity, cost and control. Architecture follows the economics of the use case.', items: [{ label: 'CLOUD', detail: 'SCALE' }, { label: 'EDGE', detail: 'LOW LATENCY' }, { label: 'DEVICE', detail: 'LOCAL CONTROL' }], footer: 'INVESTMENT → CAPABILITY → USE → ECONOMIC VALUE', cue: 'Connect distributed architecture to value.', notes: 'Close with the investment logic: infrastructure matters when it enables a valuable use at the right cost and location.', seconds: 150 },
+      ],
+    },
+    {
+      id: 'physical', number: '04', title: 'BEYOND THE SCREEN', hudTitle: 'PHYSICAL AI',
+      beats: [
+        { id: 'digital-twin', visual: 'twin', eyebrow: 'DIGITAL TWINS', headline: ['A living model', 'of a real system.'], body: 'A digital twin connects a physical asset or process to a computational representation that can be observed, tested and improved.', items: [{ label: 'PHYSICAL', detail: 'SENSE' }, { label: 'DIGITAL', detail: 'SIMULATE' }, { label: 'DECISION', detail: 'OPTIMIZE' }], cue: 'Define a digital twin without hype.', notes: 'Use a factory, warehouse or city as a concrete example. A twin is valuable when it supports a decision.', seconds: 150 },
+        { id: 'omniverse', visual: 'twin', eyebrow: 'NVIDIA OMNIVERSE', headline: ['Simulate before', 'the world pays the cost.'], body: 'Virtual environments let teams design layouts, test scenarios and train systems before changing expensive physical operations.', items: [{ label: 'DESIGN', detail: 'COLLABORATE' }, { label: 'TEST', detail: 'COMPARE' }, { label: 'LEARN', detail: 'BEFORE DEPLOYMENT' }], cue: 'Explain the economic role of simulation.', notes: 'Focus on avoided rework, safer experimentation and faster learning rather than rendering technology.', seconds: 150 },
+        { id: 'physical-ai', visual: 'physical', eyebrow: 'PHYSICAL AI', headline: ['Intelligence gains', 'a body.'], body: 'Robots, autonomous machines and smart infrastructure perceive the world, reason about it and act within physical constraints.', items: [{ label: 'PERCEIVE', detail: 'SENSORS' }, { label: 'REASON', detail: 'WORLD MODEL' }, { label: 'ACT', detail: 'MACHINES' }], cue: 'Move from digital intelligence to embodied action.', notes: 'Emphasize that physical systems add safety, reliability and real-world uncertainty.', seconds: 150 },
+        { id: 'real-economy', visual: 'signal', eyebrow: 'THE REAL-ECONOMY SHIFT', headline: ['From information work', 'to physical productivity.'], body: 'The next frontier links digital intelligence to logistics, manufacturing, energy, mobility, healthcare and the built environment.', footer: 'SIMULATION → AUTONOMY → PRODUCTIVITY', cue: 'Land the transition beyond the screen.', notes: 'Invite students to identify one sector where simulation or physical AI could change unit economics.', seconds: 150 },
+      ],
+    },
+    {
+      id: 'agents', number: '05', title: 'THE AGENTIC REVOLUTION', hudTitle: 'AI AGENTS',
+      beats: [
+        { id: 'evolution', visual: 'evolution', eyebrow: 'THE CAPABILITY SHIFT', headline: ['From generating answers', 'to pursuing outcomes.'], body: 'Generative AI creates an output. An agent can plan, use tools, inspect results and continue toward an objective.', items: [{ label: 'CHATBOT', detail: 'ANSWERS' }, { label: 'COPILOT', detail: 'ASSISTS' }, { label: 'AGENT', detail: 'ACTS' }, { label: 'WORKFORCE', detail: 'COORDINATES' }], cue: 'Show the evolution from chatbot to workforce.', notes: 'Autonomy is a spectrum. Do not imply every use case needs an agent.', seconds: 180 },
+        { id: 'agent-loop', visual: 'orchestration', eyebrow: 'THE AGENT LOOP', headline: ['Observe. Plan.', 'Act. Check.'], body: 'Agents combine a model with memory, tools and a feedback loop. The loop is where a response becomes a workflow.', items: [{ label: '01', detail: 'UNDERSTAND' }, { label: '02', detail: 'PLAN' }, { label: '03', detail: 'USE TOOLS' }, { label: '04', detail: 'EVALUATE' }], cue: 'Explain the agent loop.', notes: 'Use a research or scheduling task to make each loop step concrete.', seconds: 180 },
+        { id: 'multi-agent', visual: 'orchestration', eyebrow: 'COORDINATED WORKFLOWS', headline: ['Specialists collaborate.', 'An orchestrator aligns.'], body: 'Multiple agents can divide work by role, exchange outputs and converge on a shared deliverable—if dependencies and authority are explicit.', items: [{ label: 'ORCHESTRATE', detail: 'OBJECTIVE' }, { label: 'SPECIALIZE', detail: 'PARALLEL WORK' }, { label: 'SYNTHESIZE', detail: 'ONE OUTCOME' }], cue: 'Introduce coordinated AI work.', notes: 'Coordination creates leverage but also compounds errors. Orchestration needs checkpoints and shared context.', seconds: 180 },
+        { id: 'oversight', visual: 'judgment', eyebrow: 'AUTONOMY WITH BOUNDARIES', headline: ['AI does the work.', 'Humans hold authority.'], body: 'Good oversight defines permissions, approvals, prohibitions, escalation and evidence—before speed turns uncertainty into action.', items: [{ label: 'AI', detail: 'RESEARCH · EXECUTE · ESCALATE' }, { label: 'HUMAN', detail: 'INTENT · JUDGMENT · ACCOUNTABILITY' }], cue: 'Make human oversight operational.', notes: 'Distinguish supervision from constant approval. The goal is useful autonomy within designed boundaries.', seconds: 180 },
+      ],
+    },
+    {
+      id: 'employees', number: '06', title: 'MEET THE AI EMPLOYEES', hudTitle: 'AI EMPLOYEES',
+      beats: [
+        { id: 'employee-001', visual: 'workforce', eyebrow: 'EMPLOYEE 001', headline: ['Chief of Staff', '+ Orchestrator'], body: 'Coordinates the mission, decomposes work, manages dependencies and returns one executive brief.', items: [{ label: 'TASK', detail: 'COORDINATE THE MISSION' }, { label: 'DELIVERABLE', detail: 'EXECUTIVE BRIEF' }], cue: 'Reintroduce Employee 001.', notes: 'Preserve the V2 identity: Employee 001 coordinates rather than pretending to be a human executive.', seconds: 150 },
+        { id: 'specialists-one', visual: 'workforce', eyebrow: 'SPECIALIST AI EMPLOYEES', headline: ['Different roles.', 'Shared objective.'], body: 'Specialization turns a general model into an operating team with explicit responsibilities and outputs.', items: [{ label: '014', detail: 'FINANCE + STRATEGY' }, { label: '021', detail: 'PRODUCT + EXPERIENCE' }, { label: '032', detail: 'GROWTH + MARKETING' }, { label: '045', detail: 'OPERATIONS + RISK' }], cue: 'Introduce the four specialist identities.', notes: 'These are stable V2 roles. Stress that role clarity improves coordination and evaluation.', seconds: 150 },
+        { id: 'specialists-two', visual: 'workforce', eyebrow: 'A WORKFORCE, NOT FIVE CHATS', headline: ['Outputs become', 'inputs for others.'], body: 'Market insight shapes product; product choices change economics; risk constraints reshape the plan; orchestration keeps the system coherent.', items: [{ label: '032 → 021', detail: 'MARKET → PRODUCT' }, { label: '021 → 014', detail: 'PRODUCT → ECONOMICS' }, { label: '045 → ALL', detail: 'RISK → REDESIGN' }], cue: 'Show the dependencies between employees.', notes: 'Reuse the strongest V2 lesson without running the board simulation: collaboration is the demonstration.', seconds: 150 },
+        { id: 'human-command', visual: 'judgment', eyebrow: 'ONE TEAM', headline: ['Artificial capability.', 'Human direction.'], body: 'AI employees expand capacity. People set purpose, resolve trade-offs, authorize consequential action and own the result.', items: [{ label: 'AI WORKFORCE', detail: 'SCALE + SPECIALIZATION' }, { label: 'HUMAN LEADERSHIP', detail: 'PURPOSE + ACCOUNTABILITY' }], footer: 'HUMAN × AI', cue: 'Resolve the employee demonstration.', notes: 'Land on complementarity. Capability can be delegated; accountability cannot.', seconds: 150 },
+      ],
+    },
+    {
+      id: 'challenge', number: '07', title: 'HUMAN JUDGMENT + THE CHALLENGE', hudTitle: 'THE CHALLENGE',
+      beats: [
+        { id: 'limits', visual: 'judgment', eyebrow: 'CAPABILITY IS NOT CERTAINTY', headline: ['AI can be fluent', 'and still be wrong.'], body: 'Models can miss context, inherit bias, fabricate evidence, misuse tools or optimize the wrong objective. Confidence is not verification.', items: [{ label: 'LIMIT', detail: 'UNCERTAINTY' }, { label: 'RISK', detail: 'SCALE' }, { label: 'RESPONSE', detail: 'EVIDENCE' }], cue: 'Name limitations plainly.', notes: 'Use a concise example. Avoid fear; the purpose is disciplined use.', seconds: 240 },
+        { id: 'accountability', visual: 'judgment', eyebrow: 'THE HUMAN ROLE', headline: ['Trust. Decide.', 'Own.'], body: 'Human judgment determines which evidence is credible, which trade-off is acceptable and who remains accountable for consequences.', items: [{ label: 'TRUST', detail: 'VERIFY EVIDENCE' }, { label: 'DECIDE', detail: 'APPLY CONTEXT' }, { label: 'OWN', detail: 'ACCEPT CONSEQUENCES' }], cue: 'Define the irreducible human role.', notes: 'Connect judgment to economics: decisions allocate scarce resources under uncertainty.', seconds: 240 },
+        { id: 'governance', visual: 'orchestration', eyebrow: 'GOVERNANCE THAT ENABLES', headline: ['Boundaries before', 'autonomy.'], body: 'Purpose, data rules, permissions, approval thresholds, monitoring and escalation turn raw capability into trustworthy operating capacity.', items: [{ label: 'PURPOSE', detail: 'WHAT FOR' }, { label: 'PERMISSION', detail: 'MAY ACT' }, { label: 'APPROVAL', detail: 'MUST ASK' }, { label: 'ESCALATION', detail: 'MUST STOP' }], cue: 'Frame governance as operating design.', notes: 'Governance is not a final compliance slide. It is part of how an AI employee works.', seconds: 240 },
+        { id: 'lab-missions', visual: 'missions', eyebrow: 'AI NATIVE LAB · AFTER THE BREAK', headline: ['Five missions.', 'One working team.'], body: 'The presentation ends here. After a 15-minute break, the separate 105-minute lab begins.', items: [{ label: '01', detail: '€100 STARTUP' }, { label: '02', detail: 'CFO CRISIS' }, { label: '03', detail: 'FAMILY BUSINESS' }, { label: '04', detail: 'AI ENTERPRISE' }, { label: '05', detail: 'ECONOMIC POLICY LAB: SLOVAKIA 2030' }], footer: '75 MIN EXPERIENCE · 15 MIN BREAK · 105 MIN LAB', cue: 'Introduce the five Lab missions.', notes: 'Do not begin the exercise inside this presentation. Explain the mission choices, announce the break, and transition to the separate AI Native Lab.', seconds: 240 },
+      ],
+    },
+  ],
+} satisfies Edition)
+
+export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2, university: universityEdition }
