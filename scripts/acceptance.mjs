@@ -4,10 +4,12 @@ import { chromium } from '@playwright/test'
 const edition = process.env.ACCEPTANCE_EDITION || 'india'
 const isV2 = edition === 'v2'
 const isUniversity = edition === 'university'
-const url = `http://127.0.0.1:4199/${isV2 ? 'v2/' : isUniversity ? 'university/' : ''}?present=1`
-const expectedFrames = isUniversity ? 28 : isV2 ? 116 : 140
-const finalSceneBeats = isUniversity ? 4 : isV2 ? 8 : 24
-const finalSceneOpening = isUniversity ? 'limits' : 'monday-question'
+const isUniversityV2 = edition === 'university-v2'
+const isUniversityFamily = isUniversity || isUniversityV2
+const url = `http://127.0.0.1:4199/${isV2 ? 'v2/' : isUniversityV2 ? 'university/v2/' : isUniversity ? 'university/' : ''}?present=1`
+const expectedFrames = isUniversityV2 ? 25 : isUniversity ? 28 : isV2 ? 116 : 140
+const finalSceneBeats = isUniversityV2 ? 1 : isUniversity ? 4 : isV2 ? 8 : 24
+const finalSceneOpening = isUniversityV2 ? 'app-factory' : isUniversity ? 'limits' : 'monday-question'
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || '/snap/bin/chromium'
 const viewports = [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }]
 
@@ -89,7 +91,7 @@ try {
     if (await decisionPage.locator('[aria-pressed="true"]').count()) throw new Error('V2 scene reset did not clear board decisions')
     await decisionPage.close()
   }
-  if (isV2 || isUniversity) {
+  if (isV2 || isUniversityFamily) {
     const clickerPage = await browser.newPage({ viewport: viewports[0], reducedMotion: 'reduce' })
     await clickerPage.goto(url)
     await clickerPage.locator('main').waitFor()
@@ -100,6 +102,21 @@ try {
     if (await clickerPage.locator('.stage').getAttribute('data-beat') !== 'signal') throw new Error('Clicker PageUp did not return')
     await clickerPage.close()
   }
+  if (isUniversityV2) {
+    const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+    await mobilePage.goto(url)
+    await mobilePage.locator('main').waitFor()
+    for (let index = 0; index < expectedFrames - 1; index += 1) await mobilePage.keyboard.press('PageDown')
+    if (await mobilePage.locator('.stage').getAttribute('data-beat') !== 'app-factory') throw new Error('Mobile traversal did not reach the App Factory challenge')
+    const mobileState = await mobilePage.locator('.app-factory-challenge').evaluate(scene => ({
+      documentOverflow: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
+      sceneOverflow: scene.scrollHeight > scene.clientHeight + 2,
+      text: scene.textContent,
+    }))
+    if (mobileState.documentOverflow || mobileState.sceneOverflow) throw new Error(`University V2 mobile overflow: ${JSON.stringify(mobileState)}`)
+    for (const expected of ['Five teams. Five ideas.', 'BRAINSTORM', 'VOTE + REFLECTION', '105 MINUTES']) if (!mobileState.text?.includes(expected)) throw new Error(`Mobile challenge is missing ${expected}`)
+    await mobilePage.close()
+  }
   const mediaPage = await browser.newPage({ viewport: viewports[0], reducedMotion: 'reduce' })
   await mediaPage.goto(url)
   await mediaPage.locator('main').waitFor()
@@ -107,6 +124,7 @@ try {
   await mediaPage.keyboard.press('ArrowRight')
   if (await mediaPage.locator('.stage').getAttribute('data-beat') !== 'greeting') throw new Error('Digital Felix beat did not activate')
   const media = mediaPage.locator('video')
+  if (isUniversityV2 && await media.count() !== 1) throw new Error('University V2 must contain exactly one video')
   await media.waitFor()
   const dimensions = await media.evaluate(video => ({ width: video.videoWidth, height: video.videoHeight, readyState: video.readyState }))
   if (dimensions.width !== 1920 || dimensions.height !== 1080 || dimensions.readyState < 1) throw new Error(`Digital Felix metadata invalid: ${JSON.stringify(dimensions)}`)
@@ -120,7 +138,7 @@ try {
   if (!await media.evaluate(video => video.paused)) throw new Error('Digital Felix did not pause on live handoff')
   await mediaPage.close()
   await browser.close()
-  console.log(`Acceptance passed for ${isUniversity ? 'University' : isV2 ? 'Bratislava V2' : 'India'}: ${expectedFrames * 2} frames, navigation/reset/HUD/presentation, safe stage, offline resources, console, and Digital Felix media/fallback path.`)
+  console.log(`Acceptance passed for ${isUniversityV2 ? 'University V2' : isUniversity ? 'University' : isV2 ? 'Bratislava V2' : 'India'}: ${expectedFrames * 2} frames, navigation/reset/HUD/presentation, safe stage, offline resources, console, and Digital Felix media/fallback path.`)
 } finally {
   if (server.pid) { try { process.kill(-server.pid, 'SIGTERM') } catch (error) { if (error.code !== 'ESRCH') throw error } }
 }

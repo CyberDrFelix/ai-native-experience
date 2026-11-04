@@ -3,6 +3,8 @@ import type { UniversitySceneContent } from '../content/editions'
 export function UniversityScene({ beat, content }: { beat: number; content: UniversitySceneContent }) {
   const current = content.beats[beat]
 
+  if (current.visual === 'app-factory') return <AppFactoryChallenge content={content} />
+
   return (
     <section className={`scene university-scene visual-${current.visual}`} aria-labelledby="university-title">
       <div className="scene-index"><span>{content.number}</span><span>{content.title}</span></div>
@@ -16,6 +18,23 @@ export function UniversityScene({ beat, content }: { beat: number; content: Univ
       {current.footer && <p className="university-footer">{current.footer}</p>}
     </section>
   )
+}
+
+function AppFactoryChallenge({ content }: { content: UniversitySceneContent }) {
+  const current = content.beats[0]
+  return <section className="scene app-factory-challenge" aria-labelledby="app-factory-title">
+    <div className="scene-index"><span>{content.number}</span><span>{content.title}</span></div>
+    <div className="university-grid" aria-hidden="true" />
+    <header>
+      <p className="kicker">{current.eyebrow}</p>
+      <h2 id="app-factory-title"><span>{current.headline[0]}</span><span>{current.headline[1]}</span></h2>
+      <p>{current.body}</p>
+    </header>
+    <div className="factory-stages">{current.items?.map((item, index) => <section key={item.label}><span>0{index + 1}</span><h3>{item.label}</h3><p>{item.detail}</p></section>)}</div>
+    <div className="factory-rules"><small>RULES</small>{current.rules?.map(rule => <span key={rule}>{rule}</span>)}</div>
+    <div className="factory-timing"><small>105 MINUTES</small>{current.timings?.map(item => <span key={item.label}><b>{item.minutes}</b>{item.label}</span>)}</div>
+    <p className="factory-transition">{current.transition}</p>
+  </section>
 }
 
 function UniversityVisual({ content }: { content: UniversitySceneContent['beats'][number] }) {

@@ -64,12 +64,15 @@ export type ActionSceneContent = SceneBase & {
 }
 export type SceneContent = BootSceneContent | GapSceneContent | EmployeeSceneContent | OnboardingSceneContent | WorkSceneContent | LeadershipSceneContent | ActionSceneContent
 export type UniversityBeatContent = BeatContent & {
-  visual: 'signal' | 'economics' | 'stack' | 'network' | 'twin' | 'physical' | 'evolution' | 'orchestration' | 'workforce' | 'judgment' | 'missions' | 'handoff'
+  visual: 'signal' | 'economics' | 'stack' | 'network' | 'twin' | 'physical' | 'evolution' | 'orchestration' | 'workforce' | 'judgment' | 'missions' | 'handoff' | 'app-factory'
   eyebrow: string
   headline: string[]
   body: string
   items?: { label: string; detail: string }[]
   footer?: string
+  rules?: string[]
+  timings?: { label: string; minutes: string }[]
+  transition?: string
 }
 export type UniversitySceneContent = Omit<SceneBase, 'id' | 'beats'> & {
   id: 'economy' | 'factory' | 'physical' | 'agents' | 'employees' | 'challenge'
@@ -528,4 +531,40 @@ export const universityEdition = validateEdition({
   ],
 } satisfies Edition)
 
-export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2, university: universityEdition }
+export const universityV2 = validateEdition({
+  ...universityEdition,
+  id: 'university-v2',
+  scenes: universityEdition.scenes.map(scene => {
+    if (scene.id === 'boot') return {
+      ...scene,
+      video: { ...scene.video, src: '../../video/AI_Native_University_Opening_GitHub_1080p.mp4', state: 'UNIVERSITY V2 · LOCAL' },
+      beats: scene.beats.map(beat => beat.id === 'greeting' ? { ...beat, cue: 'Play the University V2 Digital Felix opening.', notes: 'Select Play Digital Felix and let the optimized opening play without narration.' } : beat),
+    }
+    if (scene.id === 'challenge') return {
+      ...scene,
+      title: 'AI APP FACTORY', hudTitle: 'AI APP FACTORY',
+      beats: [{
+        id: 'app-factory', visual: 'app-factory', eyebrow: 'THE CHALLENGE',
+        headline: ['Five teams. Five ideas.', 'Five working apps.'],
+        body: 'Design and build a working browser-based application that solves a real problem for university students.',
+        items: [
+          { label: 'DESIGN', detail: 'Define the problem, users, and three essential features.' },
+          { label: 'BUILD', detail: 'Use local AI to generate the application.' },
+          { label: 'IMPROVE', detail: 'Test the result and refine it.' },
+        ],
+        rules: ['28 students · five teams (6/6/6/5/5)', 'One phone per team operates the application', 'No coding experience required', 'AI generates the code; humans make the decisions', 'Each team presents its application'],
+        timings: [
+          { minutes: '15 MIN', label: 'BRAINSTORM' }, { minutes: '15 MIN', label: 'DESIGN' },
+          { minutes: '25 MIN', label: 'BUILD' }, { minutes: '25 MIN', label: 'IMPROVE' },
+          { minutes: '20 MIN', label: 'PRESENTATIONS' }, { minutes: '5 MIN', label: 'VOTE + REFLECTION' },
+        ],
+        transition: "After the 15-minute break, connect to the instructor's iPhone hotspot and scan your team's QR code. The AI App Factory runs locally on the GB10.",
+        footer: '105 MINUTES · LOCAL AI · HUMAN DECISIONS', cue: 'Introduce the AI App Factory challenge.',
+        notes: 'Explain the three stages, team rules and timing. After the break, students join the private local experience using the QR code provided in the room. Do not display network addresses, tokens or instructor credentials.', seconds: 240,
+      }],
+    }
+    return scene
+  }),
+} satisfies Edition)
+
+export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2, university: universityEdition, 'university-v2': universityV2 }

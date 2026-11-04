@@ -14,8 +14,8 @@ import { UniversityScene } from './scenes/UniversityScene'
 
 export function App() {
   const path = location.pathname.split('/').filter(Boolean)
-  const edition = path.includes('university') ? editions.university : path.includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
-  const hasClickerNavigation = edition.id === 'bratislava-v2' || edition.id === 'university'
+  const edition = path.includes('university') && path.includes('v2') ? editions['university-v2'] : path.includes('university') ? editions.university : path.includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
+  const hasClickerNavigation = edition.id !== 'india-cfo'
   const [position, setPosition] = useState<Position>({ scene: 0, beat: 0 })
   const [hudVisible, setHudVisible] = useState(true)
   const [presenting, setPresenting] = useState(new URLSearchParams(location.search).has('present'))
