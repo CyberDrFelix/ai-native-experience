@@ -2,7 +2,7 @@ import { fifteenMinuteCompany, type Company15Config } from '../lib/company15'
 
 export type BeatContent = { id: string; cue: string; notes?: string; seconds: number }
 type SceneBase = { id: string; number: string; title: string; hudTitle: string; beats: BeatContent[] }
-export type BootSceneContent = SceneBase & { id: 'boot'; eyebrow: string; eventLabel: string; headline: [string, string]; answer: string; greeting: string; greetingCaption: string; liveLabel: string; video: { src: string; label: string; state: string; fallbackTitle: string; fallbackStatus: string } }
+export type BootSceneContent = SceneBase & { id: 'boot'; eyebrow: string; eventLabel: string; headline: [string, string]; answer: string; greeting: string; greetingCaption: string; liveLabel: string; video?: { src: string; label: string; state: string; fallbackTitle: string; fallbackStatus: string } }
 export type GapSceneContent = SceneBase & { id: 'gap'; kicker: string; question: string; journey: { from: string; to: string }; maturity: { number: string; label: string }[]; gap: [string, string]; northStar: [string, string, string] }
 export type EmployeeSceneContent = SceneBase & { id: 'employee'; entity: string; initializing: string; stages: { label: string; promise: string }[]; groups: { id: string; label: string; capabilities: string[] }[]; finalQuestion: [string, string] }
 export type DecisionChoice = { id: string; label: string; metrics?: { label: string; value: string }[]; risk?: string; ai?: string[]; human?: string[]; outcome: string }
@@ -20,7 +20,16 @@ export type SimulationEvidence = { source: string; finding: string }
 export type SimulationHypothesis = { id: string; label: string; result: string; evidence: string[] }
 export type WorkSceneContent = SceneBase & {
   id: 'work'; entity: string; company: string; scenario: string
-  mode?: 'cfo' | 'ceo' | 'company15'
+  mode?: 'cfo' | 'ceo' | 'company15' | 'finance-mix'
+  financeMix?: {
+    title: string; subtitle: string; situation: string[]
+    volunteers: { role: string; brief: string }[]
+    aiAnalysis: string[]; aiRecommendation: string
+    vote: DecisionChoice[]
+    briefingRoles: { shortLabel: string; role: string; url: string; qr: string }[]
+    products: { name: string; priorRevenue: number; priorMargin: number; currentRevenue: number; currentMargin: number }[]
+    discussion: string; lesson: string
+  }
   company15?: Company15Config
   ceo?: {
     opening: string[]; tensions: string[]; hypotheses: DecisionChoice[]
@@ -537,7 +546,7 @@ export const universityV2 = validateEdition({
   scenes: universityEdition.scenes.map(scene => {
     if (scene.id === 'boot') return {
       ...scene,
-      video: { ...scene.video, src: '../../video/AI_Native_University_Opening_GitHub_1080p.mp4', state: 'UNIVERSITY V2 · LOCAL' },
+      video: { ...scene.video!, src: '../../video/AI_Native_University_Opening_GitHub_1080p.mp4', state: 'UNIVERSITY V2 · LOCAL' },
       beats: scene.beats.map(beat => beat.id === 'greeting' ? { ...beat, cue: 'Play the University V2 Digital Felix opening.', notes: 'Select Play Digital Felix and let the optimized opening play without narration.' } : beat),
     }
     if (scene.id === 'challenge') return {
@@ -567,4 +576,70 @@ export const universityV2 = validateEdition({
   }),
 } satisfies Edition)
 
-export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2, university: universityEdition, 'university-v2': universityV2 }
+export const slovakiaFinanceV3 = validateEdition({
+  ...indiaCfo,
+  id: 'slovakia-finance-v3',
+  durationMinutes: 60,
+  scenes: indiaCfo.scenes.map(scene => {
+    if (scene.id === 'boot') return {
+      ...scene,
+      eventLabel: 'Dell Technologies · Slovakia Finance',
+      greeting: 'Dobrý deň. Welcome.',
+      greetingCaption: 'SLOVAKIA FINANCE · LIVE EXPERIENCE',
+      video: undefined,
+      beats: [
+        { id: 'signal', cue: 'Open on the signal.', notes: 'Let the room settle before speaking.', seconds: 30 },
+        { id: 'identity', cue: 'Your next employee might be AI.', notes: 'Pause after AI. Connect directly to Finance and Data work.', seconds: 90 },
+        { id: 'handover', cue: 'Welcome Slovakia Finance.', notes: 'Begin live. No opening video is used in this edition.', seconds: 180 },
+      ],
+    }
+    if (scene.id !== 'work') return scene
+    return {
+      ...scene,
+      mode: 'finance-mix' as const,
+      company: 'NOVA TECHNOLOGIES',
+      scenario: 'THE €12 MILLION DECISION',
+      financeMix: {
+        title: 'THE €12 MILLION DECISION',
+        subtitle: 'YOU HAVE 5 MINUTES. THE CEO NEEDS YOUR RECOMMENDATION.',
+        situation: ['QUARTERLY REVENUE REACHED €12M.', 'REVENUE IS GROWING.', 'OVERALL GROSS MARGIN IS DECLINING.'],
+        volunteers: [
+          { role: 'FINANCE BUSINESS PARTNER', brief: 'Explain the consolidated financial situation and recommend what the CEO should do next.' },
+          { role: 'SALES OPERATIONS', brief: 'Evaluate the executive recommendation. Would you support it? Explain why.' },
+          { role: 'FINANCE DATA ANALYST', brief: 'Investigate the underlying financial drivers and recommend what the CEO should do.' },
+        ],
+        aiAnalysis: ['REVENUE +20% · €10.0M → €12.0M', 'GROSS MARGIN −4.0 PTS · 51.0% → 47.0%', 'LIKELY DRIVER · EXCESSIVE DISCOUNTING'],
+        aiRecommendation: 'REDUCE DISCOUNTS IMMEDIATELY TO PROTECT PROFITABILITY.',
+        vote: [
+          { id: 'a', label: 'REDUCE DISCOUNTS IMMEDIATELY', outcome: 'FAST ACTION · UNVERIFIED CAUSE' },
+          { id: 'b', label: 'INVESTIGATE THE REVENUE + MARGIN DRIVERS', outcome: 'VALIDATE BEFORE ACTING' },
+          { id: 'c', label: 'PRIORITIZE REVENUE GROWTH', outcome: 'GROWTH FIRST · MARGIN RISK ACCEPTED' },
+        ],
+        briefingRoles: [
+          { shortLabel: 'FINANCE', role: 'BUSINESS PARTNER', url: 'https://cyberdrfelix.github.io/ai-native-experience/v3/briefings/finance/', qr: './qr/finance.svg' },
+          { shortLabel: 'SALES', role: 'OPERATIONS', url: 'https://cyberdrfelix.github.io/ai-native-experience/v3/briefings/sales/', qr: './qr/sales.svg' },
+          { shortLabel: 'FINANCE', role: 'DATA ANALYST', url: 'https://cyberdrfelix.github.io/ai-native-experience/v3/briefings/analyst/', qr: './qr/analyst.svg' },
+        ],
+        products: [
+          { name: 'PLATFORM', priorRevenue: 7, priorMargin: 60, currentRevenue: 6, currentMargin: 62 },
+          { name: 'SERVICES', priorRevenue: 3, priorMargin: 30, currentRevenue: 6, currentMargin: 32 },
+        ],
+        discussion: 'THE AI GOT THE MATHEMATICS RIGHT. BUT WHO WAS RESPONSIBLE FOR THE DECISION?',
+        lesson: "AI DOESN'T ELIMINATE THE NEED FOR YOUR EXPERTISE. IT MAKES YOUR EXPERTISE MORE VALUABLE.",
+      },
+      beats: [
+        { id: 'mix-challenge', cue: 'Present the €12 million decision.', notes: 'ACT 1 · State only the consolidated facts. Do not mention AI, discounting or product mix.', seconds: 60 },
+        { id: 'mix-volunteers', cue: 'Invite three volunteers and assign the roles.', notes: 'Invite a Finance Business Partner, Sales Operations lead and Finance Data Analyst. Each receives different information.', seconds: 30 },
+        { id: 'mix-qr', cue: 'Display the three QR codes.', notes: 'Ask each volunteer to scan only the code below their assigned role. Allow 90 seconds to read and prepare.', seconds: 90 },
+        { id: 'mix-recommendations', cue: 'Hear the three recommendations.', notes: 'ACT 2 · Business Partner, then Sales Operations, then Data Analyst. Allow about 60 seconds each and briefly compare their reasoning.', seconds: 240 },
+        { id: 'mix-vote', cue: 'Vote A, B or C by show of hands.', notes: 'ACT 3 · Count the room quickly. Do not reveal the answer yet.', seconds: 120 },
+        { id: 'mix-reveal', cue: 'Reveal that the executive analysis came from AI.', notes: 'ACT 4 · The arithmetic was correct, but AI inferred discounting without product-level evidence.', seconds: 45 },
+        { id: 'mix-table', cue: 'Reveal the complete product-level data.', notes: 'Both product margins improve. Gross profit rises from €5.10M to €5.64M.', seconds: 90 },
+        { id: 'mix-effect', cue: 'Explain the product-mix trap.', notes: 'Platform mix falls from 70% to 50%; Services rises from 30% to 50%. The unproven discount action could damage healthy growth.', seconds: 45 },
+        { id: 'mix-discussion', cue: 'Who owns the decision?', notes: 'ACT 5 · Connect accountability, critical thinking, data interpretation and AI as decision support—not replacement.', seconds: 180 },
+      ],
+    }
+  }),
+} satisfies Edition)
+
+export const editions = { 'india-cfo': indiaCfo, 'bratislava-v2': bratislavaV2, university: universityEdition, 'university-v2': universityV2, 'slovakia-finance-v3': slovakiaFinanceV3 }

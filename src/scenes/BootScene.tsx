@@ -4,7 +4,7 @@ import type { BootSceneContent } from '../content/editions'
 export function BootScene({ beat, content }: { beat: number; content: BootSceneContent }) {
   const id = content.beats[beat].id
   return (
-    <section className={`scene boot-scene beat-${id}`} aria-labelledby="boot-title">
+    <section className={`scene boot-scene beat-${id} ${content.video ? '' : 'without-video'}`} aria-labelledby="boot-title">
       <div className="boot-orbit" aria-hidden="true"><span /><span /><span /></div>
       <div className={`eyebrow reveal ${beat >= 0 ? 'shown' : ''}`}>{content.eyebrow}</div>
       <div className="boot-layout">
@@ -17,7 +17,7 @@ export function BootScene({ beat, content }: { beat: number; content: BootSceneC
           </div>
           <div className={`handover reveal ${beat >= 3 ? 'shown' : ''}`}><i /> {content.liveLabel}</div>
         </div>
-        <div className={`video-wrap reveal ${beat >= 2 ? 'shown' : ''}`}><VideoPlaceholder active={beat === 2} handover={beat === 3} copy={content.video} /></div>
+        {content.video && <div className={`video-wrap reveal ${beat >= 2 ? 'shown' : ''}`}><VideoPlaceholder active={beat === 2} handover={beat === 3} copy={content.video} /></div>}
       </div>
     </section>
   )

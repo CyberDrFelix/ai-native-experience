@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BootSceneContent } from '../content/editions'
-type Props = { active: boolean; handover: boolean; copy: BootSceneContent['video'] }
+type Props = { active: boolean; handover: boolean; copy: NonNullable<BootSceneContent['video']> }
 
 export function VideoPlaceholder({ active, handover, copy }: Props) {
   const video = useRef<HTMLVideoElement>(null)

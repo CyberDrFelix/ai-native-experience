@@ -7,6 +7,7 @@ type Props = { beat: number; content: WorkSceneContent; selectedChoice: string |
 const progressByBeat = [0,0,0,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3,4,4,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6]
 
 export function WorkScene({ beat, content, selectedChoice, onSelectChoice, intuitionChoice, onSelectIntuition, governanceChoice, onSelectGovernance }: Props) {
+  if (content.mode === 'finance-mix' && content.financeMix) return <FinanceMixScene beat={beat} content={content} selectedChoice={selectedChoice} onSelectChoice={onSelectChoice} />
   if (content.mode === 'company15' && content.company15) return <Company15Scene beat={beat} content={content} marketChoice={intuitionChoice} onSelectMarket={onSelectIntuition} launchChoice={selectedChoice} onSelectLaunch={onSelectChoice} governanceChoice={governanceChoice} onSelectGovernance={onSelectGovernance} />
   if (content.mode === 'ceo' && content.ceo) return <CeoWorkScene beat={beat} content={content} selectedChoice={selectedChoice} onSelectChoice={onSelectChoice} intuitionChoice={intuitionChoice} onSelectIntuition={onSelectIntuition} governanceChoice={governanceChoice} onSelectGovernance={onSelectGovernance} />
   const id = content.beats[beat].id
@@ -45,6 +46,29 @@ export function WorkScene({ beat, content, selectedChoice, onSelectChoice, intui
     {id === 'maturity' && <Maturity content={content} />}
     {id === 'job-question' && <Hero eyebrow={content.leadership.setup.join(' ')} lines={content.leadership.job} />}
     {id === 'abundance' && <Hero eyebrow="THE LEADERSHIP QUESTION" lines={content.leadership.question} accent="BECOMES ABUNDANT?" />}
+  </section>
+}
+
+function FinanceMixScene({ beat, content, selectedChoice, onSelectChoice }: Pick<Props, 'beat' | 'content' | 'selectedChoice' | 'onSelectChoice'>) {
+  const config = content.financeMix!
+  const id = content.beats[beat].id
+  const priorRevenue = config.products.reduce((sum, product) => sum + product.priorRevenue, 0)
+  const currentRevenue = config.products.reduce((sum, product) => sum + product.currentRevenue, 0)
+  const priorProfit = config.products.reduce((sum, product) => sum + product.priorRevenue * product.priorMargin / 100, 0)
+  const currentProfit = config.products.reduce((sum, product) => sum + product.currentRevenue * product.currentMargin / 100, 0)
+  const priorMargin = priorProfit / priorRevenue * 100
+  const currentMargin = currentProfit / currentRevenue * 100
+  return <section className={`scene work-scene finance-mix-scene beat-${id}`} aria-labelledby="work-title">
+    <div className="scene-index"><span>{content.number}</span><span>{content.scenario}</span></div>
+    {id === 'mix-challenge' && <div className="mix-challenge"><small>ACT 1 · THE CHALLENGE · 3 MIN</small><h2 id="work-title">{config.title}</h2><strong>{config.subtitle}</strong><div>{config.situation.map(item => <p key={item}>{item}</p>)}</div></div>}
+    {id === 'mix-volunteers' && <div className="mix-volunteers"><small>THREE VOLUNTEERS · THREE PERSPECTIVES</small><h2>YOU HAVE THE SAME NUMBERS.<br/>NOT THE SAME JOB.</h2><section>{config.volunteers.map((volunteer, index) => <article key={volunteer.role}><span>0{index + 1}</span><h3>{volunteer.role}</h3><p>{volunteer.brief}</p></article>)}</section></div>}
+    {id === 'mix-qr' && <div className="mix-qr"><small>VOLUNTEER BRIEFINGS · 90 SECONDS TO PREPARE</small><h2>THREE ROLES. ONE DECISION.</h2><section>{config.briefingRoles.map(role => <article key={role.url}><img src={role.qr} alt={`QR code for ${role.shortLabel} ${role.role}`} /><strong>{role.shortLabel}</strong><span>{role.role}</span></article>)}</section><p>SCAN ONLY THE QR CODE FOR YOUR ASSIGNED ROLE</p></div>}
+    {id === 'mix-recommendations' && <div className="mix-recommendations"><small>ACT 2 · RECOMMENDATIONS · 4 MIN</small><h2>WHAT SHOULD<br/>THE CEO DO?</h2><section>{config.volunteers.map((volunteer, index) => <article key={volunteer.role}><span>0{index + 1}</span><strong>{volunteer.role}</strong><p>{index < 2 ? '60 SECONDS · RECOMMEND' : '60 SECONDS · EXPLAIN THE DRIVERS'}</p></article>)}</section><footer>LISTEN FOR · EVIDENCE · ASSUMPTIONS · CONFIDENCE</footer></div>}
+    {id === 'mix-vote' && <div className="work-decision mix-vote"><h2>WHAT SHOULD LEADERSHIP DO?</h2><PresenterDecision active choices={config.vote} selectedId={selectedChoice} showConsequence={false} onSelect={onSelectChoice} /><small>SHOW OF HANDS · A, B OR C</small></div>}
+    {id === 'mix-reveal' && <div className="mix-ai-reveal"><small>ACT 4 · THE REVEAL · 3 MIN</small><h2>THE EXECUTIVE ANALYSIS<br/><em>WAS AI-GENERATED.</em></h2><div>{config.aiAnalysis.map((item, index) => <p className={index === 2 ? 'wrong' : ''} key={item}><span>{index < 2 ? '✓' : '×'}</span>{item}</p>)}</div><strong>RIGHT MATHEMATICS · WRONG CAUSAL INTERPRETATION</strong></div>}
+    {id === 'mix-table' && <div className="mix-table"><small>PRODUCT-LEVEL REVENUE + GROSS MARGIN</small><header><span>PRODUCT</span><span>PRIOR QUARTER</span><span>CURRENT QUARTER</span><span>CHANGE</span></header>{config.products.map(product => <p key={product.name}><b>{product.name}</b><span>€{product.priorRevenue.toFixed(1)}M · {product.priorMargin}% GM</span><span>€{product.currentRevenue.toFixed(1)}M · {product.currentMargin}% GM</span><strong>+{product.currentMargin - product.priorMargin} PTS</strong></p>)}<footer><b>COMPANY</b><span>€{priorRevenue.toFixed(1)}M · {priorMargin.toFixed(1)}% GM</span><span>€{currentRevenue.toFixed(1)}M · {currentMargin.toFixed(1)}% GM</span><strong>{(currentMargin - priorMargin).toFixed(1)} PTS</strong></footer></div>}
+    {id === 'mix-effect' && <div className="mix-effect"><small>THE PRODUCT-MIX EFFECT</small><section><div><b>PRIOR QUARTER</b><p><span style={{ width: '70%' }}>PLATFORM · 70%</span><i style={{ width: '30%' }}>SERVICES · 30%</i></p><strong>51.0% GM</strong></div><div><b>CURRENT QUARTER</b><p><span style={{ width: '50%' }}>PLATFORM · 50%</span><i style={{ width: '50%' }}>SERVICES · 50%</i></p><strong>47.0% GM</strong></div></section><h2>BETTER MARGINS.<br/><em>DIFFERENT MIX.</em></h2></div>}
+    {id === 'mix-discussion' && <div className="mix-discussion"><small>ACT 5 · DISCUSSION · 3 MIN</small><h2>{config.discussion}</h2><section>{['HUMAN ACCOUNTABILITY', 'CRITICAL THINKING', 'DATA QUALITY + INTERPRETATION', 'AI AS DECISION SUPPORT'].map(item => <span key={item}>{item}</span>)}</section><strong>{config.lesson}</strong></div>}
   </section>
 }
 

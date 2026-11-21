@@ -14,7 +14,7 @@ import { UniversityScene } from './scenes/UniversityScene'
 
 export function App() {
   const path = location.pathname.split('/').filter(Boolean)
-  const edition = path.includes('university') && path.includes('v2') ? editions['university-v2'] : path.includes('university') ? editions.university : path.includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
+  const edition = path.includes('v3') ? editions['slovakia-finance-v3'] : path.includes('university') && path.includes('v2') ? editions['university-v2'] : path.includes('university') ? editions.university : path.includes('v2') ? editions['bratislava-v2'] : editions['india-cfo']
   const hasClickerNavigation = edition.id !== 'india-cfo'
   const [position, setPosition] = useState<Position>({ scene: 0, beat: 0 })
   const [hudVisible, setHudVisible] = useState(true)
@@ -63,7 +63,7 @@ export function App() {
   }, [hasClickerNavigation, navigate, toggleFullscreen, togglePresentation])
 
   return (
-    <main className={`experience ${presenting ? 'presenting' : ''}`} data-scene={scene.id}>
+    <main className={`experience ${presenting ? 'presenting' : ''}`} data-edition={edition.id} data-scene={scene.id}>
       <div className="ambient" aria-hidden="true" />
       {!presenting && <header className="app-bar"><div className="brand">AI NATIVE <span>—</span> THE EXPERIENCE</div><button onClick={togglePresentation}>ENTER PRESENTATION <kbd>P</kbd></button></header>}
       <div className="stage" aria-live="polite" data-beat={currentBeat.id}>

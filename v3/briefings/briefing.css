@@ -1,0 +1,19 @@
+:root { color-scheme:dark; font-family:"Helvetica Neue","Segoe UI",Arial,sans-serif; color:#f1f0eb; background:#080b0e; }
+* { box-sizing:border-box; }
+body { min-height:100vh; margin:0; background:radial-gradient(circle at 100% 0,rgba(156,202,255,.09),transparent 38%),#080b0e; }
+main { width:min(100%,760px); min-height:100vh; margin:auto; padding:28px 22px 52px; }
+.brand { color:#c8ff5a; font-size:12px; font-weight:700; letter-spacing:.18em; }
+.role { margin:44px 0 10px; color:#9ccaff; font-size:14px; letter-spacing:.15em; }
+h1 { margin:0; font-size:clamp(38px,12vw,68px); line-height:.94; letter-spacing:-.045em; }
+.confidential { display:inline-block; margin:22px 0 30px; padding:8px 10px; border:1px solid #343b40; color:#aeb5ba; font-size:12px; letter-spacing:.12em; }
+h2 { margin:38px 0 14px; font-size:24px; }
+.metrics { display:grid; gap:10px; }
+.metric { display:grid; grid-template-columns:1fr auto; align-items:end; gap:14px; padding:16px 0; border-top:1px solid #30373c; }
+.metric span { color:#aeb5ba; font-size:16px; }.metric strong { font-size:24px; }.metric em { grid-column:1/-1; color:#7e878d; font-size:14px; font-style:normal; }
+.analysis { padding:20px; border:1px solid rgba(156,202,255,.32); background:rgba(156,202,255,.04); }
+.analysis p { margin:0 0 14px; color:#d5d8da; font-size:18px; line-height:1.5; }.analysis strong { display:block; margin-top:24px; color:#c8ff5a; font-size:22px; line-height:1.25; }
+table { width:100%; border-collapse:collapse; font-size:15px; }th,td { padding:13px 8px; border-bottom:1px solid #30373c; text-align:right; }th:first-child,td:first-child { text-align:left; }th { color:#8e969b; font-size:12px; letter-spacing:.08em; }td strong { color:#c8ff5a; }
+.task { margin-top:38px; padding:22px; border-left:4px solid #c8ff5a; background:#10151a; }.task small { color:#c8ff5a; font-size:12px; letter-spacing:.15em; }.task p { margin:12px 0 0; font-size:22px; line-height:1.4; }
+.questions { margin:18px 0 0; padding-left:24px; color:#c8ced2; font-size:18px; line-height:1.55; }
+footer { margin-top:38px; color:#6f777d; font-size:12px; line-height:1.5; }
+@media (min-width:600px) { main { padding:50px 48px 70px; }.metrics { grid-template-columns:repeat(3,1fr); }.metric { display:block; }.metric strong { display:block; margin-top:8px; }.metric em { display:block; margin-top:6px; } }
